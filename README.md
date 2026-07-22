@@ -1,6 +1,6 @@
 # MOD FINDER
 
-Minecraft Japan Wikiの「MOD一覧」と、Wiki未掲載のModrinth人気MODを、目次・Loader・Minecraft Version・カテゴリ・掲載元・キーワードで絞り込めるシンプルな表形式の静的サイトです。
+Minecraft Japan Wikiの「MOD一覧」と、Wiki未掲載のModrinth人気MODを、目次・Loader・Minecraft Version・カテゴリ・掲載元・キーワードで絞り込めるシンプルな表形式のサイトです。
 
 ## 開き方
 
