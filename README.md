@@ -29,6 +29,7 @@ python -m http.server 4173
 - 0件のカテゴリは無効化し、目次から他条件を保持したままカテゴリを切替可能
 - 検索結果は「さらに表示」を使わず、該当する全MODを常に表示
 - 全MODに「直接DL」と「配布ページ」を常時表示
+- 右側に機能追加・MOD掲載・バグ報告用のGitHub案内を表示
 - Loader表示の下から写真ギャラリーを新規タブで表示（公式ギャラリーがない場合は画像検索）
 - Loaderを1つ＋Versionを選択した時だけ、完全一致を確認できた直接DLを有効化
 - Modrinthは公式APIで完全一致を照合し、CurseForgeは公式ファイルID付きURLの内蔵スナップショットから完全一致を選択
@@ -50,7 +51,7 @@ python -m http.server 4173
 - `data/modrinth.json` — Modrinth追加データのJSON版
 - `data/curseforge-files-data.js` — `file://`でも使えるLoader・Version完全一致のCurseForgeファイル情報
 - `data/curseforge-files.json` — 同じCurseForgeファイル情報のJSON版
-- `assets/favicon.svg` — サイトアイコン
+- `assets/favicon.png` — 指定画像を使用したサイトアイコン
 
 ## クレジットとライセンス
 

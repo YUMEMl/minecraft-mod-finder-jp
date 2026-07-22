@@ -9,7 +9,7 @@
     />
     <meta name="theme-color" content="#f8f9fa" />
     <title>Minecraft MOD一覧検索</title>
-    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/favicon.png" type="image/png" />
     <script>
       (() => {
         let saved = "";
@@ -69,6 +69,8 @@
         <span>更新 <strong id="updatedStat">—</strong></span>
       </section>
 
+      <div class="overview-layout">
+        <div class="overview-primary">
       <section class="version-guide" aria-labelledby="versionGuideTitle">
         <h2 class="visually-hidden" id="versionGuideTitle">導入案内とバージョン識別色表</h2>
         <div class="version-guide-intro">
@@ -118,6 +120,25 @@
         </div>
         <ol class="toc-list" id="categoryToc"></ol>
       </section>
+        </div>
+
+        <aside class="feedback-panel" aria-labelledby="feedbackTitle">
+          <h2 id="feedbackTitle">ご意見・バグ報告</h2>
+          <p>
+            追加してほしい機能や記載してほしいMOD、バグ報告は僕の<a
+              href="https://github.com/nyra16/minecraft-mod-finder-jp/issues"
+              target="_blank"
+              rel="noopener noreferrer"
+            >GitHub</a>まで連絡してください。
+          </p>
+          <a
+            class="feedback-link"
+            href="https://github.com/nyra16/minecraft-mod-finder-jp/issues/new"
+            target="_blank"
+            rel="noopener noreferrer"
+          >GitHubで連絡する ↗</a>
+        </aside>
+      </div>
 
       <section class="finder-section" id="finder" aria-labelledby="finderTitle">
         <h2 id="finderTitle">絞り込み</h2>

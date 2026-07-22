@@ -234,9 +234,22 @@ a:hover {
   font-weight: 650;
 }
 
-.version-guide {
-  width: min(1050px, 100%);
+.overview-layout {
+  display: grid;
+  width: min(1388px, 100%);
+  align-items: start;
+  grid-template-columns: minmax(0, 1050px) minmax(250px, 320px);
+  gap: 18px;
   margin: 18px auto 0;
+}
+
+.overview-primary {
+  min-width: 0;
+}
+
+.version-guide {
+  width: 100%;
+  margin: 0;
 }
 
 .version-guide-intro {
@@ -310,11 +323,45 @@ a:hover {
 }
 
 .toc-section {
-  width: min(1050px, 100%);
-  margin: 22px auto 0;
+  width: 100%;
+  margin: 22px 0 0;
   padding: 10px 18px 14px;
   border: 1px solid var(--border);
   background: var(--panel);
+}
+
+.feedback-panel {
+  padding: 14px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.feedback-panel h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.feedback-panel p {
+  margin: 0;
+}
+
+.feedback-link {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  margin-top: 12px;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.feedback-link:hover {
+  background: var(--panel-2);
+  text-decoration: none;
 }
 
 .toc-heading {
@@ -949,6 +996,13 @@ footer {
 
 @keyframes blink {
   50% { opacity: 0.3; }
+}
+
+@media (max-width: 1180px) {
+  .overview-layout {
+    width: min(1050px, 100%);
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 760px) {
