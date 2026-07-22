@@ -51,7 +51,8 @@ python -m http.server 4173
 - `data/modrinth.json` — Modrinth追加データのJSON版
 - `data/curseforge-files-data.js` — `file://`でも使えるLoader・Version完全一致のCurseForgeファイル情報
 - `data/curseforge-files.json` — 同じCurseForgeファイル情報のJSON版
-- `assets/favicon-creeper-v2.png` — クリーパーサイトアイコン
+- `assets/favicon-creeper-v2.png` — icon
+  
 
 ## クレジットとライセンス
 
