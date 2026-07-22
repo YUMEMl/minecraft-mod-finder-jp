@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Minecraft Japan WikiとModrinthのMODを、Loader・Minecraft Version・カテゴリ・掲載元・キーワードで検索できるシンプルな一覧サイト。"
+    />
+    <meta name="theme-color" content="#f8f9fa" />
+    <title>Minecraft MOD一覧検索</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <script>
+      (() => {
+        let saved = "";
+        try { saved = localStorage.getItem("mod-finder-theme") || ""; } catch {}
+        const theme = saved === "light" ? "light" : "dark";
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+        document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#141516" : "#f8f9fa");
+      })();
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="data/mods-data.js" defer></script>
+    <script src="data/modrinth-data.js" defer></script>
+    <script src="data/curseforge-files-data.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#finder">絞り込みへ移動</a>
+
+    <header class="site-header">
+      <div class="page-width header-inner">
+        <div>
+          <a class="site-title" href="./">Minecraft MOD一覧検索</a>
+          <p>Wiki＋Modrinthから、Loader・Version・カテゴリで探せます。</p>
+        </div>
+        <div class="header-actions">
+          <a
+            class="source-link"
+            href="https://minecraftjapan.miraheze.org/wiki/MOD%E4%B8%80%E8%A6%A7"
+            target="_blank"
+            rel="noopener noreferrer"
+          >参照元Wiki ↗</a>
+          <a
+            class="source-link"
+            href="https://modrinth.com/mods"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Modrinth ↗</a>
+          <button class="sync-button" id="syncButton" type="button">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="syncLabel">データ確認中</span>
+          </button>
+          <button class="theme-toggle" id="themeToggle" type="button">
+            <span id="themeIcon" aria-hidden="true">◐</span>
+            <span id="themeLabel">ダーク</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-width" id="main">
+      <section class="summary-bar" aria-label="掲載データ概要">
+        <span>掲載 <strong id="totalStat">—</strong>件</span>
+        <span>掲載元 <strong id="sourceStat">—</strong>件</span>
+        <span>Loader <strong id="loaderStat">—</strong>種類</span>
+        <span>Version <strong id="versionStat">—</strong>種類</span>
+        <span>更新 <strong id="updatedStat">—</strong></span>
+      </section>
+
+      <section class="version-guide" aria-labelledby="versionGuideTitle">
+        <h2 class="visually-hidden" id="versionGuideTitle">導入案内とバージョン識別色表</h2>
+        <div class="version-guide-intro">
+          <p>
+            ほとんどのMODは<a href="https://files.minecraftforge.net/" target="_blank" rel="noopener noreferrer">MinecraftForge ↗</a>の導入を要求します。
+          </p>
+          <p>
+            MODの導入手順やトラブルシューティングに関しては<a href="https://minecraftjapan.miraheze.org/wiki/MOD" target="_blank" rel="noopener noreferrer">基本事項および導入手順</a>のページを参照してください。
+          </p>
+        </div>
+
+        <div class="version-guide-table-wrap">
+          <table class="version-guide-table">
+            <thead>
+              <tr><th colspan="2">バージョン識別色表</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th class="version-swatch swatch-lightgreen" scope="row">26.x</th>
+                <td>現在の正式バージョン対応が公開され、正常な動作確認済みであるMOD。色コード：<code class="code-lightgreen">lightgreen</code></td>
+              </tr>
+              <tr>
+                <th class="version-swatch swatch-yellow" scope="row">26.x</th>
+                <td>現在の正式バージョン対応が公開されたが、正常な動作を確認していないMOD。色コード：<code class="code-yellow">yellow</code></td>
+              </tr>
+              <tr>
+                <th class="version-swatch swatch-orange" scope="row">1.21.x</th>
+                <td>現在より1つ前のバージョンで、正常な動作確認済みであるMOD。色コード：<code class="code-orange">orange</code></td>
+              </tr>
+              <tr>
+                <th class="version-swatch swatch-orangered" scope="row">1.21.x</th>
+                <td>現在より1つ前のバージョンで、正常な動作を確認していないMOD。色コード：<code class="code-orangered">orangered</code></td>
+              </tr>
+              <tr>
+                <th class="version-swatch swatch-pink" scope="row">1.20.x</th>
+                <td>現在より2つ前のバージョンまで対応しているMOD。色コード：<code class="code-pink">pink</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="toc-section" id="toc" aria-labelledby="tocTitle">
+        <div class="toc-heading">
+          <h2 id="tocTitle">目次</h2>
+          <button id="tocToggle" type="button" aria-expanded="true" aria-controls="categoryToc">[非表示]</button>
+        </div>
+        <ol class="toc-list" id="categoryToc"></ol>
+      </section>
+
+      <section class="finder-section" id="finder" aria-labelledby="finderTitle">
+        <h2 id="finderTitle">絞り込み</h2>
+        <div class="filter-panel">
+          <label class="search-field" for="searchInput">
+            <span>MOD名・説明・作者を検索</span>
+            <div class="search-control">
+              <input
+                id="searchInput"
+                type="search"
+                inputmode="search"
+                autocomplete="off"
+                placeholder="例：Sodium、工業、軽量化"
+              />
+              <kbd>/</kbd>
+            </div>
+          </label>
+
+          <fieldset class="loader-fieldset">
+            <legend>MOD Loader</legend>
+            <div class="loader-filters" id="loaderFilters"></div>
+          </fieldset>
+
+          <div class="select-grid">
+            <label class="select-field">
+              <span>Minecraft Version</span>
+              <select id="versionSelect"><option value="">すべてのVersion</option></select>
+            </label>
+
+            <label class="select-field category-select">
+              <span>カテゴリ</span>
+              <select id="categorySelect"><option value="">すべてのカテゴリ</option></select>
+            </label>
+
+            <label class="select-field">
+              <span>掲載元</span>
+              <select id="sourceSelect"><option value="">すべての掲載元</option></select>
+            </label>
+
+            <button class="reset-button" id="resetButton" type="button" disabled>条件をリセット</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="results-section" aria-labelledby="resultsTitle">
+        <div class="results-toolbar">
+          <h2 id="resultsTitle"><strong id="resultCount">—</strong>件のMOD</h2>
+          <div class="toolbar-actions">
+            <label>
+              <span class="visually-hidden">並び順</span>
+              <select id="sortSelect">
+                <option value="source">参照元・掲載順</option>
+                <option value="name">名前順</option>
+                <option value="version">Versionの新しい順</option>
+              </select>
+            </label>
+            <button id="shareButton" type="button">条件を共有</button>
+          </div>
+        </div>
+
+        <div class="active-filters" id="activeFilters" aria-label="選択中の条件"></div>
+
+        <div class="download-hint" id="downloadHint" hidden>
+          「直接DL」はLoaderを1つとVersionを選ぶと有効になります。
+          選択した組み合わせと完全一致するファイルだけを取得し、確認できない場合は無効のままです。
+          全MODに「配布ページ」も残しています。
+        </div>
+
+        <div class="data-note">
+          WikiにLoader表記がない項目は、掲載方針に基づきForgeとして分類しています。
+          Wiki未掲載の追加MODはModrinthの人気上位候補から取得し、「Modrinth」ラベルで区別しています。
+          導入前に配布ページの対応状況をご確認ください。
+        </div>
+
+        <p class="visually-hidden" id="resultsAnnouncement" aria-live="polite"></p>
+        <div class="mod-table-wrap" id="modGrid"></div>
+
+        <div class="empty-state" id="emptyState" hidden>
+          <h3>条件に合うMODがありません</h3>
+          <p>キーワードを短くするか、条件を減らしてください。</p>
+          <button type="button" id="emptyResetButton">すべての条件を戻す</button>
+        </div>
+
+      </section>
+
+      <section class="about-section" aria-labelledby="aboutTitle">
+        <h2 id="aboutTitle">この一覧について</h2>
+        <p>
+          「Minecraft Japan Wiki — MOD一覧」に、Wiki未掲載のModrinth人気MODを重複除外して追加しています。
+          情報の正確性・最新性は保証されないため、各MODの公式情報を優先してください。
+        </p>
+        <p class="revision-text" id="revisionText">データ更新情報を取得中…</p>
+      </section>
+    </main>
+
+    <footer>
+      <div class="page-width">
+        Data source:
+        <a href="https://minecraftjapan.miraheze.org/wiki/MOD%E4%B8%80%E8%A6%A7" target="_blank" rel="noopener noreferrer">Minecraft Japan Wiki — MOD一覧</a>
+        （<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ja" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>）
+        ／ <a href="https://modrinth.com/mods" target="_blank" rel="noopener noreferrer">Modrinth</a>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
