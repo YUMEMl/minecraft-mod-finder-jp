@@ -94,6 +94,7 @@
     loaderStat: document.querySelector("#loaderStat"),
     versionStat: document.querySelector("#versionStat"),
     updatedStat: document.querySelector("#updatedStat"),
+    platformStat: document.querySelector("#platformStat"),
     revisionText: document.querySelector("#revisionText"),
     resultCount: document.querySelector("#resultCount"),
     activeFilters: document.querySelector("#activeFilters"),
@@ -106,11 +107,23 @@
 
   function escapeHtml(value) {
     return String(value ?? "")
-      .replaceAll("&", "&amp;")
-      .replaceAll("<", "&lt;")
-      .replaceAll(">", "&gt;")
-      .replaceAll('"', "&quot;")
-      .replaceAll("'", "&#039;");
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function detectPlatform() {
+    const userAgent = navigator.userAgent || "";
+    const platform = (navigator.userAgentData && navigator.userAgentData.platform)
+      || navigator.platform
+      || userAgent;
+    if (/iPhone|iPad|iPod/i.test(userAgent)) return "iOS";
+    if (/Mac/i.test(platform)) return "macOS";
+    if (/Win/i.test(platform)) return "Windows";
+    if (/Linux/i.test(platform)) return "Linux";
+    return "Webブラウザ";
   }
 
   function cleanText(value) {
@@ -354,6 +367,8 @@
     elements.loaderStat.textContent = loaders.length.toLocaleString("ja-JP");
     elements.versionStat.textContent = versions.length.toLocaleString("ja-JP");
     elements.updatedStat.textContent = formatDate(externalMetadata.fetchedAt || metadata.revisionTimestamp || metadata.fetchedAt, true);
+    elements.platformStat.dataset.current = detectPlatform();
+    elements.platformStat.title = `現在の環境：${detectPlatform()} / macOSはApple Silicon・Intelの両方に対応`;
 
     const revision = metadata.revisionId ? `REV ${metadata.revisionId}` : "REVISION UNKNOWN";
     const updated = formatDate(externalMetadata.fetchedAt || metadata.revisionTimestamp || metadata.fetchedAt);

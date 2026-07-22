@@ -14,6 +14,23 @@ python -m http.server 4173
 
 その後、ブラウザで `http://localhost:4173` を開きます。
 
+## 対応環境
+
+- Windows 10／11
+- Linux（x86_64／ARM64）
+- macOS（Apple Silicon／Intel）
+- Chrome、Firefox、Edge、Safariの現行版
+
+このサイトはブラウザで動く静的サイトなので、CPUアーキテクチャ固有の実行ファイルは使用しません。`index.html` を直接開く方法はすべての対応OSで利用できます。
+
+ローカルサーバーを自動起動する場合:
+
+- Windows: `py start_site.py`
+- Linux: `./start-site.sh`
+- macOS: `start-site.command` をダブルクリック、または `./start-site.sh`
+
+Linux／macOSで実行権限がない場合は、最初に `chmod +x start-site.sh start-site.command` を実行してください。Python 3のみ使用し、追加ライブラリは不要です。
+
 ## データについて
 
 - 掲載件数: 合計1,423件（Wiki 586件＋Modrinth追加837件）
@@ -45,6 +62,9 @@ python -m http.server 4173
 - `index.html` — ページ本体
 - `styles.css` — レスポンシブデザイン
 - `app.js` — 検索、絞り込み、Wiki同期
+- `start_site.py` — Windows／Linux／macOS共通のローカルサーバー
+- `start-site.sh` — Linux／macOS用起動スクリプト
+- `start-site.command` — macOSダブルクリック起動用
 - `data/mods-data.js` — `file://`でも動く内蔵データ
 - `data/mods.json` — 同じデータのJSON版
 - `data/modrinth-data.js` — Wiki未掲載のModrinth追加データ
