@@ -57,9 +57,6 @@ Linux／macOSで実行権限がない場合は、最初に `chmod +x start-site.
 
 導入可否は、各MOD行の「配布ページ」から最新の公式情報を確認してください。
 
-## アクセス解析
-
-公開サイトではGoogle Analytics 4（測定ID: `G-X2BQ5KWDEY`）を使用しています。ローカル起動時の閲覧を集計に混ぜないため、`yumeml.github.io`で公開されたページだけ計測します。
 
 ## ファイル構成
 
