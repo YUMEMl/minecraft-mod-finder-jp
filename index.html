@@ -10,6 +10,25 @@
     <meta name="theme-color" content="#f8f9fa" />
     <title>Minecraft MOD一覧検索</title>
     <link rel="icon" href="assets/favicon-creeper-v2.png" type="image/png" sizes="160x160" />
+    <!-- Google tag (gtag.js): count only visits to the published GitHub Pages site. -->
+    <script>
+      (() => {
+        const measurementId = "G-X2BQ5KWDEY";
+        if (location.hostname !== "yumeml.github.io") return;
+
+        const googleTag = document.createElement("script");
+        googleTag.async = true;
+        googleTag.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+        document.head.append(googleTag);
+
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function gtag() {
+          window.dataLayer.push(arguments);
+        };
+        window.gtag("js", new Date());
+        window.gtag("config", measurementId);
+      })();
+    </script>
     <script>
       (() => {
         let saved = "";
@@ -241,6 +260,9 @@
         <a href="https://minecraftjapan.miraheze.org/wiki/MOD%E4%B8%80%E8%A6%A7" target="_blank" rel="noopener noreferrer">Minecraft Japan Wiki — MOD一覧</a>
         （<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ja" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>）
         ／ <a href="https://modrinth.com/mods" target="_blank" rel="noopener noreferrer">Modrinth</a>
+        <br />
+        アクセス解析にGoogle Analyticsを使用しています。
+        <a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener noreferrer">Googleのデータ利用について</a>
       </div>
     </footer>
 
