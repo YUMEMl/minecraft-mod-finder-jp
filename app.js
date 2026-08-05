@@ -62,6 +62,7 @@
   let syncInFlight = false;
   let toastTimer = 0;
   let inputTimer = 0;
+  const modrinthExactFileCache = new Map();
 
   const state = {
     query: "",
@@ -620,33 +621,108 @@
     return null;
   }
 
-  function exactDownloadProvider(mod) {
-    if (!hasExactDownloadFilters()) return "";
-    if (modrinthIdentifier(mod) && MODRINTH_LOADER_KEYS[selectedLoader()]) return "modrinth";
-    if (curseForgeExactFile(mod)) return "curseforge";
-    return "";
+  function modrinthExactFileKey(identifier, loaderKey, version) {
+    return `${identifier}\u0000${loaderKey}\u0000${version}`;
+  }
+
+  function downloadAvailability(mod) {
+    const loader = selectedLoader();
+    const version = state.version;
+    if (!hasExactDownloadFilters()) {
+      return { provider: "", match: "filters-required", loader, version };
+    }
+
+    const curseForgeFile = curseForgeExactFile(mod);
+    if (curseForgeFile) {
+      return {
+        provider: "curseforge",
+        match: "verified",
+        loader,
+        version,
+        file: curseForgeFile,
+      };
+    }
+
+    const identifier = modrinthIdentifier(mod);
+    const loaderKey = MODRINTH_LOADER_KEYS[loader];
+    if (!identifier || !loaderKey) {
+      return { provider: "", match: "unavailable", loader, version };
+    }
+
+    const cacheKey = modrinthExactFileKey(identifier, loaderKey, version);
+    if (modrinthExactFileCache.has(cacheKey)) {
+      const file = modrinthExactFileCache.get(cacheKey);
+      return file
+        ? { provider: "modrinth", match: "verified", loader, version, identifier, loaderKey, cacheKey, file }
+        : { provider: "", match: "unavailable", loader, version, identifier, loaderKey, cacheKey };
+    }
+
+    return {
+      provider: "modrinth",
+      match: "pending",
+      loader,
+      version,
+      identifier,
+      loaderKey,
+      cacheKey,
+    };
+  }
+
+  function downloadPresentation(availability) {
+    if (availability.match === "filters-required") {
+      return {
+        disabled: true,
+        label: "↓ 直接DL",
+        title: "Loaderを1つとVersionを選ぶと利用できます",
+      };
+    }
+    if (availability.match === "pending") {
+      return {
+        disabled: false,
+        label: "↓ 確認してDL",
+        title: `Modrinth公式APIで${availability.loader}・${availability.version}の完全一致を確認してからダウンロードします`,
+      };
+    }
+    if (availability.match === "verified") {
+      return {
+        disabled: false,
+        label: "↓ 直接DL",
+        title: `選択中の${availability.loader}・${availability.version}に完全一致する確認済みファイルをダウンロード`,
+      };
+    }
+    return {
+      disabled: true,
+      label: "一致なし",
+      title: "一致する公式ファイルを確認できません。配布ページから選んでください",
+    };
+  }
+
+  function updateDownloadButton(button, availability) {
+    const presentation = downloadPresentation(availability);
+    button.disabled = presentation.disabled;
+    button.textContent = presentation.label;
+    button.title = presentation.title;
+    button.dataset.downloadProvider = availability.provider;
+    button.dataset.downloadMatch = availability.match;
+    button.classList.toggle("provider-modrinth", availability.provider === "modrinth");
+    button.classList.toggle("provider-curseforge", availability.provider === "curseforge");
+    button.classList.toggle("provider-unavailable", !availability.provider);
   }
 
   function downloadActionHtml(mod, primaryLink) {
-    const provider = exactDownloadProvider(mod);
-    const exactFile = provider === "curseforge" ? curseForgeExactFile(mod) : null;
+    const availability = downloadAvailability(mod);
+    const presentation = downloadPresentation(availability);
     const distributionUrl = primaryLink?.url
       || modrinthProjectUrl(mod)
       || curseForgeProjectUrl(mod)
       || (githubReleaseRepository(mod) ? `https://github.com/${githubReleaseRepository(mod)}/releases` : "")
       || `${SOURCE_ORIGIN}/wiki/MOD一覧`;
-    const exactFilters = hasExactDownloadFilters();
-    const directTitle = !exactFilters
-      ? "Loaderを1つとVersionを選ぶと利用できます"
-      : provider
-        ? `選択中の${selectedLoader()}・${state.version}に完全一致するファイルをダウンロード`
-        : "一致する公式ファイルを確認できません。配布ページから選んでください";
-    const providerClass = provider ? ` provider-${provider}` : " provider-unavailable";
-    const fileAttributes = exactFile
-      ? ` data-file-id="${escapeHtml(exactFile.fileId)}" data-exact-loader="${escapeHtml(exactFile.loader)}" data-exact-version="${escapeHtml(exactFile.version)}"`
+    const providerClass = availability.provider ? ` provider-${availability.provider}` : " provider-unavailable";
+    const fileAttributes = availability.provider === "curseforge" && availability.file
+      ? ` data-file-id="${escapeHtml(availability.file.fileId)}" data-exact-loader="${escapeHtml(availability.file.loader)}" data-exact-version="${escapeHtml(availability.file.version)}"`
       : "";
     return [
-      `<button class="download-action direct-download${providerClass}" type="button" data-download-mod="${escapeHtml(mod.id)}" data-download-provider="${provider}" title="${escapeHtml(directTitle)}"${fileAttributes}${provider ? "" : " disabled"}>↓ 直接DL</button>`,
+      `<button class="download-action direct-download${providerClass}" type="button" data-download-mod="${escapeHtml(mod.id)}" data-download-provider="${availability.provider}" data-download-match="${availability.match}" title="${escapeHtml(presentation.title)}"${fileAttributes}${presentation.disabled ? " disabled" : ""}>${presentation.label}</button>`,
       `<a class="download-action distribution-link" href="${escapeHtml(distributionUrl)}" target="_blank" rel="noopener noreferrer">配布ページ ↗</a>`,
     ].join("");
   }
@@ -663,16 +739,14 @@
   }
 
   async function downloadMod(mod, button) {
-    const provider = exactDownloadProvider(mod);
-    const identifier = modrinthIdentifier(mod);
-    if (!provider || button.disabled) return;
-    const originalLabel = button.textContent;
+    const availability = downloadAvailability(mod);
+    if (!availability.provider || button.disabled) return;
     button.disabled = true;
-    button.textContent = "取得中…";
+    button.textContent = availability.match === "pending" ? "一致確認中…" : "取得中…";
 
     try {
-      if (provider === "curseforge") {
-        const exactFile = curseForgeExactFile(mod);
+      if (availability.provider === "curseforge") {
+        const exactFile = availability.file;
         if (!exactFile?.downloadUrl) throw new Error("No exact CurseForge file");
         const fileUrl = new URL(exactFile.downloadUrl);
         const expectedPath = `/minecraft/mc-mods/${exactFile.projectSlug}/download/${exactFile.fileId}`;
@@ -684,46 +758,55 @@
         return;
       }
 
-      const loader = selectedLoader();
-      const loaderKey = MODRINTH_LOADER_KEYS[loader];
-      if (!loaderKey || !state.version) throw new Error("Exact filters are required");
-      const params = new URLSearchParams({ include_changelog: "false" });
-      params.set("loaders", JSON.stringify([loaderKey]));
-      params.set("game_versions", JSON.stringify([state.version]));
-      const response = await fetch(`${MODRINTH_API_URL}/project/${encodeURIComponent(identifier)}/version?${params}`);
-      if (!response.ok) throw new Error(`Modrinth API returned ${response.status}`);
-      const payload = await response.json();
-      const versions = Array.isArray(payload)
-        ? payload.filter((item) => (item.loaders || []).includes(loaderKey) && (item.game_versions || []).includes(state.version))
-        : [];
-      if (!versions.length) throw new Error("No exact Loader/Version match");
+      let file = availability.file;
+      if (!file) {
+        const params = new URLSearchParams({ include_changelog: "false" });
+        params.set("loaders", JSON.stringify([availability.loaderKey]));
+        params.set("game_versions", JSON.stringify([availability.version]));
+        const response = await fetch(`${MODRINTH_API_URL}/project/${encodeURIComponent(availability.identifier)}/version?${params}`);
+        if (!response.ok) throw new Error(`Modrinth API returned ${response.status}`);
+        const payload = await response.json();
+        const versions = Array.isArray(payload)
+          ? payload.filter((item) => (item.loaders || []).includes(availability.loaderKey) && (item.game_versions || []).includes(availability.version))
+          : [];
+        if (!versions.length) {
+          modrinthExactFileCache.set(availability.cacheKey, null);
+          throw new Error("No exact Loader/Version match");
+        }
 
-      const candidates = [...versions].sort((left, right) => {
-        return new Date(right.date_published || 0).getTime() - new Date(left.date_published || 0).getTime();
-      });
-      const version = candidates.find((item) => item.status === "listed" && item.version_type === "release")
-        || candidates.find((item) => item.status === "listed")
-        || candidates[0];
-      const files = Array.isArray(version.files) ? version.files : [];
-      const file = files.find((item) => item.primary)
-        || files.find((item) => /\.(?:jar|zip|mrpack)$/i.test(item.filename || ""))
-        || files[0];
-      if (!file?.url) throw new Error("No downloadable file");
+        const candidates = [...versions].sort((left, right) => {
+          return new Date(right.date_published || 0).getTime() - new Date(left.date_published || 0).getTime();
+        });
+        const version = candidates.find((item) => item.status === "listed" && item.version_type === "release")
+          || candidates.find((item) => item.status === "listed")
+          || candidates[0];
+        const files = Array.isArray(version.files) ? version.files : [];
+        file = files.find((item) => item.primary)
+          || files.find((item) => /\.(?:jar|zip|mrpack)$/i.test(item.filename || ""))
+          || files[0];
+        if (!file?.url) {
+          modrinthExactFileCache.set(availability.cacheKey, null);
+          throw new Error("No downloadable file");
+        }
+      }
 
       const fileUrl = new URL(file.url);
       if (fileUrl.protocol !== "https:" || fileUrl.hostname !== "cdn.modrinth.com") {
         throw new Error("Unexpected download host");
       }
+      modrinthExactFileCache.set(availability.cacheKey, {
+        filename: file.filename || "",
+        url: fileUrl.href,
+      });
       triggerDownload(fileUrl.href, file.filename || "");
-      showToast(`${mod.name} のダウンロードを開始しました。`);
+      showToast(`${mod.name}（${availability.loader}・${availability.version}）のダウンロードを開始しました。`);
     } catch (error) {
       console.info("Direct download unavailable; opening the distribution page.", error);
-      const fallback = provider === "modrinth" ? modrinthVersionsUrl(mod) : curseForgeProjectUrl(mod);
+      const fallback = availability.provider === "modrinth" ? modrinthVersionsUrl(mod) : curseForgeProjectUrl(mod);
       if (fallback) triggerDownload(fallback);
       showToast("一致するファイルを直接取得できないため、配布ページを開きます。");
     } finally {
-      button.disabled = false;
-      button.textContent = originalLabel;
+      if (button.isConnected) updateDownloadButton(button, downloadAvailability(mod));
     }
   }
 

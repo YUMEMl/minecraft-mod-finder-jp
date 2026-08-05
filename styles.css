@@ -834,6 +834,17 @@ select:focus {
   background: #116747;
 }
 
+.direct-download[data-download-match="pending"] {
+  color: var(--link);
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+.direct-download[data-download-match="pending"]:hover:not(:disabled) {
+  color: var(--link-hover);
+  background: var(--panel-2);
+}
+
 .direct-download:disabled {
   color: var(--muted);
   border-color: var(--border-light);
