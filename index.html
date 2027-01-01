@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Minecraft Japan WikiとModrinthのMODを、Loader・Minecraft Version・カテゴリ・掲載元・キーワードで検索できるシンプルな一覧サイト。"
+      content="Minecraft Japan WikiとModrinthのMODを、Loader・Minecraft Version・カテゴリ・掲載元・お気に入り・キーワードで検索できるシンプルな一覧サイト。"
     />
     <meta name="theme-color" content="#f8f9fa" />
     <title>Minecraft MOD一覧検索</title>
@@ -52,7 +52,7 @@
       <div class="page-width header-inner">
         <div>
           <a class="site-title" href="./">Minecraft MOD一覧検索</a>
-          <p>Wiki＋Modrinthから、Loader・Version・カテゴリで探せます。</p>
+          <p>Wiki＋Modrinthから、Loader・Version・カテゴリ・お気に入りで探せます。</p>
         </div>
         <div class="header-actions">
           <a
@@ -85,6 +85,7 @@
         <span>掲載元 <strong id="sourceStat">—</strong>件</span>
         <span>Loader <strong id="loaderStat">—</strong>種類</span>
         <span>Version <strong id="versionStat">—</strong>種類</span>
+        <span>お気に入り <strong id="favoriteStat">0</strong>件</span>
         <span>更新 <strong id="updatedStat">—</strong></span>
         <span>対応OS <strong id="platformStat">Windows・Linux・macOS</strong></span>
       </section>
@@ -95,7 +96,7 @@
         <h2 class="visually-hidden" id="versionGuideTitle">導入案内とバージョン識別色表</h2>
         <div class="version-guide-intro">
           <p>
-            ほとんどのMODは<a href="https://files.minecraftforge.net/" target="_blank" rel="noopener noreferrer">MinecraftForge ↗</a>の導入を要求します。
+            ほとんどのMODは<a href="https://files.minecraftforge.net/" target="_blank" rel="noopener noreferrer">MinecraftForge ↗</a>・<a href="https://neoforged.net/" target="_blank" rel="noopener noreferrer">NeoForge ↗</a>・<a href="https://fabricmc.net/" target="_blank" rel="noopener noreferrer">Fabric ↗</a>などのMOD Loader導入を要求します。
           </p>
           <p>
             MODの導入手順やトラブルシューティングに関しては<a href="https://minecraftjapan.miraheze.org/wiki/MOD" target="_blank" rel="noopener noreferrer">基本事項および導入手順</a>のページを参照してください。
@@ -107,26 +108,30 @@
             <thead>
               <tr><th colspan="2">バージョン識別色表</th></tr>
             </thead>
-            <tbody>
+            <tbody id="versionGuideBody">
               <tr>
-                <th class="version-swatch swatch-lightgreen" scope="row">26.x</th>
+                <th class="version-swatch swatch-lightgreen" scope="row" data-series-slot="0">26.x</th>
                 <td>現在の正式バージョン対応が公開され、正常な動作確認済みであるMOD。色コード：<code class="code-lightgreen">lightgreen</code></td>
               </tr>
               <tr>
-                <th class="version-swatch swatch-yellow" scope="row">26.x</th>
+                <th class="version-swatch swatch-yellow" scope="row" data-series-slot="0">26.x</th>
                 <td>現在の正式バージョン対応が公開されたが、正常な動作を確認していないMOD。色コード：<code class="code-yellow">yellow</code></td>
               </tr>
               <tr>
-                <th class="version-swatch swatch-orange" scope="row">1.21.x</th>
+                <th class="version-swatch swatch-orange" scope="row" data-series-slot="1">1.21.x</th>
                 <td>現在より1つ前のバージョンで、正常な動作確認済みであるMOD。色コード：<code class="code-orange">orange</code></td>
               </tr>
               <tr>
-                <th class="version-swatch swatch-orangered" scope="row">1.21.x</th>
+                <th class="version-swatch swatch-orangered" scope="row" data-series-slot="1">1.21.x</th>
                 <td>現在より1つ前のバージョンで、正常な動作を確認していないMOD。色コード：<code class="code-orangered">orangered</code></td>
               </tr>
               <tr>
-                <th class="version-swatch swatch-pink" scope="row">1.20.x</th>
+                <th class="version-swatch swatch-pink" scope="row" data-series-slot="2">1.20.x</th>
                 <td>現在より2つ前のバージョンまで対応しているMOD。色コード：<code class="code-pink">pink</code></td>
+              </tr>
+              <tr>
+                <th class="version-swatch swatch-lightblue" scope="row" data-series-slot="3">1.19.x</th>
+                <td>現在より3つ前のバージョンまで対応しているMOD（Wiki内旧識別色を含む）。色コード：<code class="code-lightblue">lightblue</code></td>
               </tr>
             </tbody>
           </table>
@@ -164,23 +169,52 @@
         <h2 id="finderTitle">絞り込み</h2>
         <div class="filter-panel">
           <label class="search-field" for="searchInput">
-            <span>MOD名・説明・作者を検索</span>
+            <span>MOD名・説明・作者・前提MODを検索（スペース区切りでAND検索、<code>-語句</code>で除外）</span>
             <div class="search-control">
               <input
                 id="searchInput"
                 type="search"
                 inputmode="search"
                 autocomplete="off"
-                placeholder="例：Sodium、工業、軽量化"
+                placeholder="例：軽量化 -シェーダー、工業、ミニマップ、保管"
               />
+              <button class="search-clear" id="searchClearButton" type="button" aria-label="検索語をクリア" hidden>×</button>
               <kbd>/</kbd>
             </div>
           </label>
 
           <fieldset class="loader-fieldset">
-            <legend>MOD Loader</legend>
+            <div class="fieldset-header">
+              <legend>MOD Loader</legend>
+              <button
+                class="loader-mode-toggle"
+                id="loaderModeButton"
+                type="button"
+                aria-pressed="false"
+                title="複数Loader選択時の条件を切り替えます（OR：いずれか対応 ／ AND：すべて対応）"
+              >一致条件：いずれか (OR)</button>
+            </div>
             <div class="loader-filters" id="loaderFilters"></div>
           </fieldset>
+
+          <div class="quick-toggles" role="group" aria-label="クイック絞り込み">
+            <button class="quick-chip" id="favFilterButton" type="button" aria-pressed="false">
+              <span>★ お気に入りのみ</span>
+              <small id="favFilterCount">0</small>
+            </button>
+            <button class="quick-chip" id="smpFilterButton" type="button" aria-pressed="false">
+              <span>○ マルチ(SMP)対応のみ</span>
+            </button>
+            <button
+              class="quick-chip"
+              id="directDlFilterButton"
+              type="button"
+              aria-pressed="false"
+              title="Loaderを1つと個別のVersionを選んだ時に、直接DL可能なMODのみ表示します"
+            >
+              <span>↓ 直接DL可能のみ</span>
+            </button>
+          </div>
 
           <div class="select-grid">
             <label class="select-field">
@@ -211,10 +245,14 @@
               <span class="visually-hidden">並び順</span>
               <select id="sortSelect">
                 <option value="source">参照元・掲載順</option>
-                <option value="name">名前順</option>
+                <option value="downloads">人気順（DL数順）</option>
+                <option value="updated">更新が新しい順</option>
                 <option value="version">Versionの新しい順</option>
+                <option value="name">名前順</option>
               </select>
             </label>
+            <button id="exportFavButton" type="button" hidden title="保存したお気に入りMOD一覧をクリップボードへコピーします">★ お気に入り出力</button>
+            <button id="clearFavButton" type="button" hidden title="保存したお気に入りをすべて解除します">お気に入り全解除</button>
             <button id="shareButton" type="button">条件を共有</button>
           </div>
         </div>
@@ -222,7 +260,7 @@
         <div class="active-filters" id="activeFilters" aria-label="選択中の条件"></div>
 
         <div class="download-hint" id="downloadHint" hidden>
-          「直接DL」はLoaderを1つとVersionを選ぶと有効になります。
+          「直接DL」はLoaderを1つと個別のVersionを選ぶと有効になります。
           選択した組み合わせと完全一致するファイルだけを取得し、確認できない場合は無効のままです。
           全MODに「配布ページ」も残しています。
         </div>
@@ -230,7 +268,7 @@
         <div class="data-note">
           WikiにLoader表記がない項目は、掲載方針に基づきForgeとして分類しています。
           Wiki未掲載の追加MODはModrinthの人気上位候補から取得し、「Modrinth」ラベルで区別しています。
-          導入前に配布ページの対応状況をご確認ください。
+          各行の「☆」でお気に入り保存でき、ブラウザ内に記憶されます。導入前に配布ページの対応状況をご確認ください。
         </div>
 
         <p class="visually-hidden" id="resultsAnnouncement" aria-live="polite"></p>
@@ -248,6 +286,7 @@
         <h2 id="aboutTitle">この一覧について</h2>
         <p>
           「Minecraft Japan Wiki — MOD一覧」に、Wiki未掲載のModrinth人気MODを重複除外して追加しています。
+          Wiki掲載MODのうちModrinthまたはCurseForgeで確認できるものは過去Version履歴も照合し、旧Version指定でも漏れなく検索できます。
           情報の正確性・最新性は保証されないため、各MODの公式情報を優先してください。
         </p>
         <p class="revision-text" id="revisionText">データ更新情報を取得中…</p>
@@ -266,6 +305,7 @@
       </div>
     </footer>
 
+    <button class="back-to-top" id="backToTopButton" type="button" aria-label="ページの先頭へ戻る" hidden>↑ 先頭へ</button>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </body>
 </html>
