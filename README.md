@@ -23,12 +23,6 @@ python -m http.server 4173
 
 このサイトはブラウザで動く静的サイトなので、CPUアーキテクチャ固有の実行ファイルは使用しません。`index.html` を直接開く方法はすべての対応OSで利用できます。
 
-ローカルサーバーを自動起動する場合:
-
-- Windows: `py start_site.py`
-- Linux: `./start-site.sh`
-- macOS: `start-site.command` をダブルクリック、または `./start-site.sh`
-
 Linux／macOSで実行権限がない場合は、最初に `chmod +x start-site.sh start-site.command` を実行してください。Python 3のみ使用し、追加ライブラリは不要です。
 
 ## データと主な機能
@@ -46,10 +40,8 @@ Linux／macOSで実行権限がない場合は、最初に `chmod +x start-site.
 - 複数MOD Loader選択時の一致条件を「いずれか (OR)」「すべて (AND)」で切替可能
 - 各MOD行の「☆／★」でお気に入り保存（ブラウザ内 `localStorage` 保存）・お気に入りのみ絞り込み・Markdown一覧コピー出力に対応
 - 「○ マルチ(SMP)対応のみ」「↓ 直接DL可能のみ」のクイック絞り込みに対応
-- 並び順は「参照元・掲載順」「人気順（DL数順）」「更新が新しい順」「Versionの新しい順」「名前順」に対応
 - Wikiのバッジから抽出した前提MODタグ（例：`Fabric API`、`Cloth Config API`）をクリックして即座に検索可能
 - Loaderを1つ＋個別Versionを選択した時だけ、完全一致を確認できた直接DLを有効化（Modrinth公式API＋CurseForgeファイルID内蔵スナップショット 11,578組）
-- ダーク／ライトモード切替（初期設定はダーク、前回の選択状態を保存）
 - Loader表記がない項目は、参照元Wikiの掲載方針に基づきForgeとして分類
 
 導入可否は、各MOD行の「配布ページ」から最新の公式情報を確認してください。
